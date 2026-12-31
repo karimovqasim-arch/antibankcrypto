@@ -1,0 +1,90 @@
+<!doctype html><html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AntiBank • ABCR V2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07110f;color:#f1f6f2;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1030px;margin:auto;padding:0 5% 50px}header,nav,.row,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:23px 0;border-bottom:1px solid #26332f}b.logo{letter-spacing:1px;font-size:17px}i{color:#b8fb65;font-style:normal}a{color:#bef988;text-decoration:none}nav a{font-size:13px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.6px;margin:28px 0 8px;line-height:1.2}h2{font-size:20px;margin:24px 0 10px}p,small,label{color:#abc0b7}p{margin:7px 0 15px}small{display:block;font-size:13px}button,input{font:inherit;border-radius:11px;padding:12px 15px;min-height:47px;border:1px solid #3b5148;color:inherit;background:#101f1b}button{cursor:pointer;font-weight:650}button:disabled{opacity:.55}button.primary{background:#b6fb66;color:#11210e}input{flex:1;min-width:0;width:100%;font-size:16px}form{margin:11px 0}#status{margin:14px 0;color:#ffda94;font-size:14px}article,section{background:#0e1d19;border:1px solid #263c35;padding:20px;border-radius:18px;min-width:0;overflow-wrap:anywhere}.hero{background:linear-gradient(110deg,#18352b,#10261f);position:relative;overflow:hidden}.hero strong{display:block;font-size:clamp(27px,5vw,44px);letter-spacing:-1.3px;color:#bdff75;line-height:1.3;margin:10px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:11px}strong{display:block;font-size:21px}svg{width:110px;transform:rotate(-90deg)}.ring{position:relative;width:110px;display:grid;place-items:center}.ring b{position:absolute;font-size:14px}.bar{border-bottom:1px solid #294038;padding:10px 0}.tag{font:12px monospace;color:#aff970;letter-spacing:1.1px}.warn{color:#ffcf8b}footer{margin-top:25px;overflow-wrap:anywhere}summary{cursor:pointer}details{margin-top:18px}
+@media(max-width:660px){.grid{grid-template-columns:1fr 1fr}.grid article:last-child:nth-child(odd){grid-column:1/-1}article,section{padding:14px}strong{font-size:18px}form input{flex-basis:100%}form button{flex:1}nav{gap:15px}.ring,svg{width:72px}.ring b{font-size:11px}.hero .row>div:first-child{flex:1;min-width:0}.hero strong{font-size:25px}small{font-size:12px}}
+</style><main><header><b class=logo><i>◭</i> ANTI<i>BANK</i>　<small style="display:inline">V2</small></b><nav><a href="#market">Bazar</a><a href="https://karimovqasim-arch.github.io/antibankcrypto/#app">Burn & Claim ↗</a><a href="https://karimovqasim-arch.github.io/antibankcrypto/whitepaper.html">Whitepaper ↗</a></nav></header>
+<h1>ABCR mükafatları</h1><p>BNB Smart Chain · Yalnız oxuma rejimi</p>
+<label for="addr">Pulqabının açıq ünvanı</label>
+<form id="lookup"><input id="addr" placeholder="0x…" autocomplete=off spellcheck=false maxlength=42><button class=primary id="go">Yoxla</button><button type=button id="demo">Nümunə</button></form>
+<small>Yoxlama zamanı ünvan BSC məlumat xidmətinə göndərilir. Məxfi açar və bərpa sözlərini daxil etmə.</small>
+<div id="status" role=status></div>
+<section class=hero><div class=row><div><div id="mode" class=tag></div><strong id="sum">—</strong><small>Götürülməmiş mükafat · ABCR</small></div><div class=ring><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#355143" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#bcff70" stroke-width="7" pathLength="100" stroke-dasharray="0 100"/></svg><b id="pct">—</b></div></div><small id="info"></small></section>
+<div id="cards" class=grid></div>
+<h2>Mükafat proqnozu</h2><small>Son pay sabit qalarsa, emissiya müddəti daxilində. Bütün məbləğlər ABCR ilədir.</small><div class=grid id="forecast"></div>
+<h2>Emissiya və yandırma</h2><div class=grid id="supply"></div>
+<details><summary>Hesablama necə aparılır?</summary><p>Hər tamamlanmış dövr üçün mükafat həmin dövrdəki şəxsi payın ümumi paya nisbəti ilə hesablanır. Eyni paylı ardıcıl dövrlər birlikdə hesablanır. Hər dövrün məbləği müqavilədəki kimi ən kiçik vahidə aşağı yuvarlaqlaşdırılır. Dairə cari dövrün payını göstərir. Yandırılan miqdar bütün yaradılmış tokenlərdən mövcud təklif çıxılaraq hesablanır. Göstəricilər 6 onluq rəqəmə qədər göstərilir. Proqnoz gəlir zəmanəti vermir.</p></details>
+<div class=row id=market><h2>Likvidlik hovuzları</h2><button id="refresh">Bazarı yenilə</button></div>
+<section><small id=marketStatus role=status>DEX Screener məlumatını almaq üçün “Bazarı yenilə” seç.</small><div id=pools></div><p class=warn>Kiçik hovuzda göstərilən qiymətə satış mümkün olmaya bilər. Əməliyyatdan əvvəl minimum çıxışı və komissiyanı yoxla.</p><nav><a href="https://www.mintme.com/token/ABCR/BNB/trade">MintMe · ABCR/BNB ↗</a><a href="https://dexscreener.com/bsc/0x5940a1c8236c4717fe9ada27646958af831291a5">PancakeSwap qrafiki ↗</a></nav></section>
+<footer><small>ABCR · BSC müqaviləsi</small><a id="contract"></a><p>Panel əməliyyat göndərmir. Burn geri qaytarılmır. Claim üçün şəbəkə haqqı tutula bilər.</p></footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),C='0x1B8C361E553AcbE735aa433C4d3ee4Ea92A32080',S={"balanceOf": "70a08231", "currentEpoch": "76671808", "nextClaimEpoch": "a12a9522", "sharesAt": "66a41f4f", "lifetimeMinted": "04f7f0e0", "totalSupply": "18160ddd", "totalBurnShares": "d83c599e", "REWARD_PER_EPOCH": "44a61ed0", "REWARD_EPOCHS": "6dbf3242", "EPOCH_SECONDS": "5262265a", "MAX_CLAIM_EPOCHS": "35b98a56", "decimals": "313ce567"},U=10n**18n;
+$('contract').href='https://bscscan.com/address/'+C+'#code';$('contract').textContent=C;
+const fmt=n=>n==null?'—':(n/U).toLocaleString('en-US')+('.'+String(n%U).padStart(18,'0').slice(0,6)).replace(/0+$/,'').replace(/\.$/,'');
+const reward=([m,t])=>t?100n*U*m/t:0n;
+function tiles(id,labels,values){$(id).replaceChildren(...labels.map((l,i)=>{let a=document.createElement('article'),v=document.createElement('strong'),b=document.createElement('small');b.textContent=l;v.textContent=values[i]??'—';a.append(b,v);return a}))}
+function render(d={}){
+$('mode').textContent=d.mode||'ABCR';$('sum').textContent=fmt(d.sum);$('info').textContent=d.info||'';
+let p=d.rate==null?null:Number(d.rate)/1e18;
+$('pct').textContent=p==null?'—':p.toFixed(2)+'%';$('arc').setAttribute('stroke-dasharray',(p||0)+' 100');
+tiles('cards',['Pulqabı balansı','Gözləyən dövr','Claim sayı','Növbəti Claim','Claim sonrası balans','Cari dövr'],[fmt(d.balance),d.n,d.n==null?null:Math.ceil(d.n/24),fmt(d.next),fmt(d.sum==null?null:d.sum+d.balance),d.now]);
+tiles('forecast',['24 saat','30 gün','365 gün'],[48,1440,17520].map(n=>fmt(d.rate==null?null:d.rate*BigInt(Math.min(n,Math.max(0,900001-d.now))))));
+tiles('supply',['Cəmi yaradılıb','Mövcud təklif','Cəmi yandırılıb'],[d.mint,d.total,d.burn].map(fmt))}
+function sample(){
+$('addr').value='';$('status').textContent='Nümunə • Bu rəqəmlər real pulqabına aid deyil.';
+render({mode:'NÜMUNƏ',balance:1000n*U,now:500,n:294,next:240n*U,sum:2940n*U,rate:10n*U,info:'294 dövr · Sabit 10% payla hesablanmış nümunə.'})}
+$('demo').onclick=sample;render();$('status').textContent='Açıq ünvanı daxil et və ya nümunəyə bax.';
+async function scan(start,end,get){
+let cache=new Map();
+async function read(i){if(!cache.has(i))cache.set(i,await get(i));return cache.get(i)}
+async function range(a,b){
+if(a>=b)return 0n;
+let l=await read(a),r=await read(b-1);
+if(l[0]===r[0]&&l[1]===r[1])return reward(l)*BigInt(b-a);
+let mid=Math.floor((a+b)/2);return await range(a,mid)+await range(mid,b)}
+let cut=Math.min(start+24,end),next=await range(start,cut);
+return {next,sum:next+await range(cut,end)}}
+const word=n=>BigInt(n).toString(16).padStart(64,'0');
+let id=0;
+async function rpc(url,method,params=[]){
+let res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',method,params,id:++id}),signal:AbortSignal.timeout(10000)});
+let {result}=await res.json();if(!res.ok||!/^0x[0-9a-f]+$/i.test(result))throw Error();return result}
+async function load(url,address){
+if(BigInt(await rpc(url,'eth_chainId'))!==56n)throw Error();
+let block=await rpc(url,'eth_blockNumber'),w=word(address);
+async function call(name,args=''){
+let r=await rpc(url,'eth_call',[{to:C,data:'0x'+S[name]+args},block]);
+if(r.length!==(name==='sharesAt'?130:66))throw Error();
+return name==='sharesAt'?[BigInt(r.slice(0,66)),BigInt('0x'+r.slice(66))]:BigInt(r)}
+let [nowB,startB,balance]=await Promise.all([call('currentEpoch'),call('nextClaimEpoch',w),call('balanceOf',w)]);
+let [cap,unit,limit,sec,dec]=await Promise.all(['REWARD_EPOCHS','REWARD_PER_EPOCH','MAX_CLAIM_EPOCHS','EPOCH_SECONDS','decimals'].map(k=>call(k)));
+if(cap!==900000n||unit!==100n*U||limit!==24n||sec!==1800n||dec!==18n)throw Error();
+let now=Number(nowB),end=Math.min(now,900001),start=startB?Number(startB):end,n=Math.max(0,end-start);
+let [mint,total,burn]=await Promise.all(['lifetimeMinted','totalSupply','totalBurnShares'].map(k=>call(k)));
+if(mint-total!==burn)throw Error();
+let count=0;
+async function shares(i){
+$('status').textContent=n+' gözləyən dövr · Paylar yoxlanır ('+(++count)+')';
+let q=await call('sharesAt',w+word(i));if(q[0]>q[1])throw Error();return q}
+let rate=now>=900001?0n:reward(await shares(now));
+let amounts=await scan(start,end,shares);
+return {balance,now,n,rate,mint,total,burn,...amounts,mode:'BSC · BLOK '+Number(BigInt(block)),info:n?start+'–'+(end-1)+' · Bütün gözləyən dövrlər hesablandı.':'Tamamlanmış, gözləyən dövr yoxdur.'}}
+$('lookup').onsubmit=async e=>{
+e.preventDefault();let a=$('addr').value.trim();render();
+if(!/^0x[\da-f]{40}$/i.test(a)||!BigInt(a)||a.toLowerCase()===C.toLowerCase()){$('status').textContent='Etibarlı açıq pulqabı ünvanı daxil et.';return}
+let lock=v=>['go','demo','addr'].forEach(k=>$(k).disabled=v);lock(true);
+try{for(let url of ['https://bsc-dataseed.bnbchain.org','https://bsc-rpc.publicnode.com']){
+$('status').textContent='BSC məlumatları oxunur…';
+try{let d=await load(url,a);render(d);$('status').textContent='✓ '+a.slice(0,8)+'…'+a.slice(-6)+' · '+new Date().toLocaleTimeString()+' · Yeniləmək üçün yenidən yoxla.';return}catch{}}
+$('status').textContent='BSC sorğusu tamamlanmadı və ya müqavilə uyğun gəlmədi. Yekun göstərilmir. HTTPS saytında yenidən yoxla.'}finally{lock(false)}};
+$('refresh').onclick=async()=>{
+let box=$('pools'),msg=$('marketStatus');box.replaceChildren();msg.textContent='Yüklənir…';$('refresh').disabled=true;
+try{let r=await fetch('https://api.dexscreener.com/token-pairs/v1/bsc/'+C,{signal:AbortSignal.timeout(12000)});
+if(!r.ok)throw Error();
+let rows=(await r.json()).filter(x=>x.chainId==='bsc'&&x.baseToken?.address?.toLowerCase()===C.toLowerCase()).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0));
+msg.textContent=rows.length?'DEX Screener · ABCR əsas token olan '+rows.length+' hovuz · '+new Date().toLocaleTimeString():'Uyğun hovuz tapılmadı.';
+for(let x of rows){let row=document.createElement('div'),link=document.createElement('a'),val=document.createElement('small');row.className='bar';link.textContent=x.dexId+' · ABCR / '+x.quoteToken.symbol+' · '+x.pairAddress.slice(-6);if(/^0x[0-9a-f]{40,64}$/i.test(x.pairAddress))link.href='https://dexscreener.com/bsc/'+x.pairAddress;
+val.textContent='Likvidlik '+(x.liquidity?.usd!=null?'$'+x.liquidity.usd:'məlum deyil')+' · Qiymət '+(x.priceUsd?'$'+x.priceUsd:'—');row.append(link,val);box.append(row)}}
+catch{box.replaceChildren();msg.textContent='Bazar məlumatı alınmadı. Qrafik keçidini yoxla.'}finally{$('refresh').disabled=false}};
+</script></html>
+

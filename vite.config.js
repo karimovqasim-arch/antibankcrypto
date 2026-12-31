@@ -13,7 +13,8 @@ export default defineConfig({
       input: {
         main: resolve(root, 'index.html'),
         whitepaper: resolve(root, 'whitepaper.html'),
-        howItWorks: resolve(root, 'how-it-works.html')
+        howItWorks: resolve(root, 'how-it-works.html'),
+        rewardsV2: resolve(root, 'ABCR_V2.html')
       }
     }
   }
