@@ -32,7 +32,6 @@ const status = message => {
   if (el) el.textContent = String(message);
 };
 
-const MAX_SCAN = 240;
 const DECIMALS = 18;
 
 let account = null;
@@ -117,13 +116,15 @@ function createRewardsPanel() {
       </div>
 
       <div>
-        <small>Next Claim Reward</small>
+        <small>Next Claim Reward (max 24 epochs)</small>
         <div id="nextReward"
           style="font-size:22px;color:#66ff99;font-weight:bold">
           —
         </div>
       </div>
 
+      <div><small>Current Epoch Share</small><div id="rewardShare" style="font-weight:bold">—</div></div>
+      <div><small>Estimated Daily / 30-day Rewards</small><div id="rewardForecast" style="font-weight:bold">—</div></div>
       <small id="rewardInfo"
         style="color:#a9bcae;line-height:1.5">
         Connect your wallet to calculate rewards.
@@ -151,6 +152,8 @@ function resetRewards() {
   setRewardText('pendingEpochs', '—');
   setRewardText('claimTransactions', '—');
   setRewardText('nextReward', '—');
+  setRewardText('rewardShare', '—');
+  setRewardText('rewardForecast', '—');
   setRewardText(
     'rewardInfo',
     'Connect your wallet to calculate rewards.'
@@ -182,123 +185,81 @@ function resetWallet() {
   updateButtons();
 }
 
-async function calculateRewards(
-  activeContract,
-  activeAccount,
-  current,
-  next,
-  requestId
-) {
-  const [rewardPerEpoch, rewardEpochs, maxClaim] =
-    await Promise.all([
-      activeContract.REWARD_PER_EPOCH(),
-      activeContract.REWARD_EPOCHS(),
-      activeContract.MAX_CLAIM_EPOCHS()
-    ]);
-
-  const lastExclusive =
-    current < rewardEpochs + 1n
-      ? current
-      : rewardEpochs + 1n;
-
-  if (next === 0n || next >= lastExclusive) {
-    if (requestId !== refreshId) return;
-
-    setRewardText('rewardTotal', '0 ABCR');
-    setRewardText('pendingEpochs', '0');
-    setRewardText('claimTransactions', '0');
-    setRewardText('nextReward', '0 ABCR');
-    setRewardText(
-      'rewardInfo',
-      'No completed reward epochs are pending.'
-    );
-    return;
+// Burn shares can only increase; equality of both endpoint checkpoints
+// proves that the intervening epochs have the same reward.
+async function sumRewards(start, end, shareAt, rewardPerEpoch) {
+  const cache = new Map();
+  async function get(epoch) {
+    if (!cache.has(epoch)) {
+      const result = await shareAt(epoch);
+      if (result[0] < 0n || result[1] < result[0]) {
+        throw new Error('Invalid share values');
+      }
+      cache.set(epoch, result);
+    }
+    return cache.get(epoch);
   }
+  async function sum(a, b) {
+    if (a >= b) return 0n;
+    const [mine, total] = await get(a);
+    const [lastMine, lastTotal] = await get(b - 1n);
+    if (mine > lastMine || total > lastTotal) {
+      throw new Error('Unexpected decreasing burn shares');
+    }
+    if (mine === lastMine && total === lastTotal) {
+      return (total ? rewardPerEpoch * mine / total : 0n) * (b - a);
+    }
+    const mid = a + (b - a) / 2n;
+    return await sum(a, mid) + await sum(mid, b);
+  }
+  return sum(start, end);
+}
 
-  const pending = lastExclusive - next;
-  const transactions =
-    (pending + maxClaim - 1n) / maxClaim;
-
+async function calculateRewards(
+  activeContract, activeAccount, current, next, requestId, blockTag
+) {
+  const overrides = { blockTag };
+  const [rewardPerEpoch, rewardEpochs, maxClaim] = await Promise.all([
+    activeContract.REWARD_PER_EPOCH(overrides),
+    activeContract.REWARD_EPOCHS(overrides),
+    activeContract.MAX_CLAIM_EPOCHS(overrides)
+  ]);
+  if (maxClaim < 1n) throw new Error('Invalid claim limit');
+  const cap = rewardEpochs + 1n;
+  const end = current < cap ? current : cap;
+  const pending = next > 0n && next < end ? end - next : 0n;
   if (requestId !== refreshId) return;
-
+  const active = () => requestId === refreshId;
+  const shareAt = async epoch => {
+    if (!active()) throw new Error('Superseded request');
+    return activeContract.sharesAt(activeAccount, epoch, overrides);
+  };
   setRewardText('pendingEpochs', pending.toString());
-  setRewardText(
-    'claimTransactions',
-    transactions.toString()
-  );
-
+  setRewardText('claimTransactions', ((pending + maxClaim - 1n) / maxClaim).toString());
   setRewardText('rewardTotal', 'Calculating...');
   setRewardText('nextReward', 'Calculating...');
-
-  // Limit historical RPC reads to keep the site responsive.
-  const scanCount =
-    pending > BigInt(MAX_SCAN)
-      ? MAX_SCAN
-      : Number(pending);
-
-  const nextClaimCount =
-    pending > maxClaim
-      ? Number(maxClaim)
-      : Number(pending);
-
-  let scannedReward = 0n;
-  let nextClaimReward = 0n;
-
-  for (let i = 0; i < scanCount; i++) {
-    if (requestId !== refreshId) return;
-
-    const epoch = next + BigInt(i);
-
-    const shares = await activeContract.sharesAt(
-      activeAccount,
-      epoch
-    );
-
-    const mine = shares[0];
-    const total = shares[1];
-
-    const epochReward =
-      total > 0n
-        ? rewardPerEpoch * mine / total
-        : 0n;
-
-    scannedReward += epochReward;
-
-    if (i < nextClaimCount) {
-      nextClaimReward += epochReward;
-    }
-
-    if ((i + 1) % 24 === 0) {
-      await new Promise(resolve => setTimeout(resolve, 0));
-    }
+  setRewardText('rewardShare', '—');
+  setRewardText('rewardForecast', '—');
+  const [mine, total] = current < cap ? await shareAt(current) : [0n, 0n];
+  if (mine > total) throw new Error('Invalid current shares');
+  const rate = total ? rewardPerEpoch * mine / total : 0n;
+  const percent = total ? Number(mine * 10000n / total) / 100 : 0;
+  const left = current < cap ? cap - current : 0n;
+  const forecast = n => formatABCR(rate * (left < n ? left : n));
+  let first = 0n, rest = 0n;
+  if (pending) {
+    const cut = next + (pending < maxClaim ? pending : maxClaim);
+    first = await sumRewards(next, cut, shareAt, rewardPerEpoch);
+    rest = await sumRewards(cut, end, shareAt, rewardPerEpoch);
   }
-
-  if (requestId !== refreshId) return;
-
-  const complete = pending <= BigInt(MAX_SCAN);
-
-  setRewardText(
-    'rewardTotal',
-    formatABCR(scannedReward) +
-      ' ABCR' +
-      (complete ? '' : ' (partial)')
-  );
-
-  setRewardText(
-    'nextReward',
-    formatABCR(nextClaimReward) + ' ABCR'
-  );
-
-  setRewardText(
-    'rewardInfo',
-    complete
-      ? 'Calculated from all pending completed epochs. BNB gas fees apply.'
-      : 'Partial total: only the first ' +
-        scanCount +
-        ' of ' +
-        pending.toString() +
-        ' pending epochs were scanned. The actual accumulated reward may be higher. Next Claim reward is calculated separately.'
-  );
+  if (!active()) return;
+  setRewardText('rewardTotal', formatABCR(first + rest) + ' ABCR');
+  setRewardText('nextReward', formatABCR(first) + ' ABCR');
+  setRewardText('rewardShare', percent.toFixed(2) + '%');
+  setRewardText('rewardForecast', forecast(48n) + ' / ' + forecast(1440n) + ' ABCR');
+  setRewardText('rewardInfo',
+    'All completed pending epochs calculated at BSC block ' + blockTag +
+    '. Forecast assumes current shares remain unchanged. BNB gas fees apply; ABCR value and future rewards are not guaranteed.');
 }
 
 async function refresh() {
@@ -308,10 +269,12 @@ async function refresh() {
   const activeContract = contract;
   const activeAccount = account;
 
+  const blockTag = await activeContract.runner.provider.getBlockNumber();
+  const overrides = { blockTag };
   const [balance, epoch, next] = await Promise.all([
-    activeContract.balanceOf(activeAccount),
-    activeContract.currentEpoch(),
-    activeContract.nextClaimEpoch(activeAccount)
+    activeContract.balanceOf(activeAccount, overrides),
+    activeContract.currentEpoch(overrides),
+    activeContract.nextClaimEpoch(activeAccount, overrides)
   ]);
 
   if (requestId !== refreshId) return;
@@ -331,7 +294,8 @@ async function refresh() {
       activeAccount,
       epoch,
       next,
-      requestId
+      requestId,
+      blockTag
     );
   } catch (error) {
     if (requestId !== refreshId) return;
@@ -348,6 +312,7 @@ async function refresh() {
 
 async function syncWallet() {
   const id = ++syncId;
+  ++refreshId;
 
   try {
     const address = appKit.getAddress();
@@ -578,3 +543,4 @@ appKit.subscribeNetwork(() => {
 
 status('WalletConnect ready.');
 void syncWallet();
+
