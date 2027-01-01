@@ -14,7 +14,7 @@
 <h2>Emissiya və yandırma</h2><div class=grid id="supply"></div>
 <details><summary>Hesablama necə aparılır?</summary><p>Hər tamamlanmış dövr üçün mükafat həmin dövrdəki şəxsi payın ümumi paya nisbəti ilə hesablanır. Eyni paylı ardıcıl dövrlər birlikdə hesablanır. Hər dövrün məbləği müqavilədəki kimi ən kiçik vahidə aşağı yuvarlaqlaşdırılır. Dairə cari dövrün payını göstərir. Yandırılan miqdar bütün yaradılmış tokenlərdən mövcud təklif çıxılaraq hesablanır. Göstəricilər 6 onluq rəqəmə qədər göstərilir. Proqnoz gəlir zəmanəti vermir.</p></details>
 <div class=row id=market><h2>Likvidlik hovuzları</h2><button id="refresh">Bazarı yenilə</button></div>
-<section><small id=marketStatus role=status>DEX Screener məlumatını almaq üçün “Bazarı yenilə” seç.</small><div id=pools></div><p class=warn>Kiçik hovuzda göstərilən qiymətə satış mümkün olmaya bilər. Əməliyyatdan əvvəl minimum çıxışı və komissiyanı yoxla.</p><nav><a href="https://www.mintme.com/token/ABCR/BNB/trade">MintMe · ABCR/BNB ↗</a><a href="https://dexscreener.com/bsc/0x5940a1c8236c4717fe9ada27646958af831291a5">PancakeSwap qrafiki ↗</a></nav></section>
+<section><small id=marketStatus role=status>DEX Screener məlumatını almaq üçün “Bazarı yenilə” seç.</small><div id=pools></div><p class=warn>Kiçik hovuzda göstərilən qiymətə satış mümkün olmaya bilər. Əməliyyatdan əvvəl minimum çıxışı və komissiyanı yoxla.</p><nav><a href="https://www.mintme.com/token/ABCR/BNB/trade">MintMe · ABCR/BNB ↗</a><a href="https://dexscreener.com/bsc/0xb73724dbb175553e63d6b26c4b8b7b63c3d32052">PancakeSwap qrafiki ↗</a></nav></section>
 <footer><small>ABCR · BSC müqaviləsi</small><a id="contract"></a><p>Panel əməliyyat göndərmir. Burn geri qaytarılmır. Claim üçün şəbəkə haqqı tutula bilər.</p></footer></main>
 <script>
 'use strict';
@@ -87,4 +87,5 @@ for(let x of rows){let row=document.createElement('div'),link=document.createEle
 val.textContent='Likvidlik '+(x.liquidity?.usd!=null?'$'+x.liquidity.usd:'məlum deyil')+' · Qiymət '+(x.priceUsd?'$'+x.priceUsd:'—');row.append(link,val);box.append(row)}}
 catch{box.replaceChildren();msg.textContent='Bazar məlumatı alınmadı. Qrafik keçidini yoxla.'}finally{$('refresh').disabled=false}};
 </script></html>
+
 
